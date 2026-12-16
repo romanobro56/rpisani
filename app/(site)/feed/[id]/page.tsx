@@ -44,7 +44,7 @@ export default async function FeedPostPage({ params }: Props) {
     <SiteShell>
       {!published && <DraftBanner editHref={`/admin/posts/${post.id}/`} />}
       <p>
-        <a href="/feed/">← Back to Feed</a>
+        <a href="/feed/" className="back-link">← Back to Feed</a>
       </p>
       <FeedPost post={post} standalone />
       {published && post.allowComments && <Comments type="feed" id={post.id} />}

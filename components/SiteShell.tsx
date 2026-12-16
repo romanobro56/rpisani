@@ -5,7 +5,8 @@ export function SiteShell({ linkHome = true, children }: { linkHome?: boolean; c
   return (
     <div className="wrapper">
       <SiteHeader linkHome={linkHome} />
-      <section>
+      {/* The theme styles <section> by tag, so the role marks it as the main content instead of a <main>. */}
+      <section role="main">
         {children}
         <br />
       </section>

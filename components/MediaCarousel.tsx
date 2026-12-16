@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { MediaView } from "@/lib/queries";
 import { formatDuration } from "@/lib/format";
+import { Photo } from "./Photo";
 
 /** Clamp the frame between 4:5 portrait and 16:9 landscape, like Instagram, so tall shots don't swamp the feed. */
 function frameRatio(items: MediaView[]): number {
@@ -11,7 +12,8 @@ function frameRatio(items: MediaView[]): number {
   return Math.min(16 / 9, Math.max(4 / 5, r));
 }
 
-export function MediaItem({ m, eager = false }: { m: MediaView; eager?: boolean }) {
+/** `full` shows the largest copy of a photo, for the full-screen viewer; otherwise it is sized to the feed column. */
+export function MediaItem({ m, eager = false, full = false }: { m: MediaView; eager?: boolean; full?: boolean }) {
   if (m.kind === "video") {
     return (
       <video
@@ -24,6 +26,20 @@ export function MediaItem({ m, eager = false }: { m: MediaView; eager?: boolean 
         width={m.width ?? undefined}
         height={m.height ?? undefined}
         aria-label={m.alt || `Video, ${formatDuration(m.durationSec)}`}
+      />
+    );
+  }
+  if (!full && m.width && m.height) {
+    return (
+      <Photo
+        className="media__img"
+        src={m.src}
+        alt={m.alt}
+        width={m.width}
+        height={m.height}
+        sizes="(max-width: 960px) 92vw, 640px"
+        loading={eager ? "eager" : "lazy"}
+        fetchPriority={eager ? "high" : undefined}
       />
     );
   }
@@ -83,7 +99,7 @@ export function MediaCarousel({ media, eager = false }: { media: MediaView[]; ea
     <div className="media media--carousel" style={{ aspectRatio: String(frameRatio(media)) }}>
       <div className="media__track" ref={track}>
         {media.map((m, i) => (
-          <div className="media__slide" key={m.id} aria-label={`${i + 1} of ${media.length}`}>
+          <div className="media__slide" key={m.id} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${media.length}`}>
             <MediaItem m={m} eager={eager && i === 0} />
           </div>
         ))}

@@ -59,7 +59,7 @@ export default async function BlogPage() {
     <SiteShell>
       <style dangerouslySetInnerHTML={{ __html: pageStyles }} />
       <p>
-        <a href="/">← Back to Home</a>
+        <a href="/" className="back-link">← Back to Home</a>
       </p>
       <BlogList posts={posts} />
     </SiteShell>

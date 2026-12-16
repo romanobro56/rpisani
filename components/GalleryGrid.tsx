@@ -4,6 +4,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { formatDuration } from "@/lib/format";
 import type { GalleryItem } from "@/lib/queries";
 import { MediaItem } from "./MediaCarousel";
+import { Photo } from "./Photo";
+
+// Tiles likely to be visible before scrolling; waiting to lazy-load these would delay the first paint.
+const FIRST_SCREEN = 9;
 
 type Item = GalleryItem & { caption: string; date: string };
 
@@ -22,7 +26,15 @@ export function GalleryGrid({ items }: { items: Item[] }) {
             onClick={() => setOpen(i)}
             aria-label={m.kind === "video" ? `Play video, ${formatDuration(m.durationSec)}` : m.alt || "Open photo"}
           >
-            <img src={m.thumb} alt={m.alt} loading="lazy" decoding="async" />
+            <Photo
+              src={m.thumb}
+              alt={m.alt}
+              width={320}
+              height={320}
+              sizes="(max-width: 960px) 31vw, 220px"
+              loading={i < FIRST_SCREEN ? "eager" : "lazy"}
+              fetchPriority={i < 3 ? "high" : undefined}
+            />
             {m.kind === "video" && (
               <span className="gallery__badge">
                 <i className="fas fa-play" aria-hidden="true"></i> {formatDuration(m.durationSec)}
@@ -103,7 +115,7 @@ function Lightbox({
         </button>
       )}
       <figure className="lightbox__figure" key={m.id}>
-        <MediaItem m={m} eager />
+        <MediaItem m={m} eager full />
         <figcaption className="lightbox__caption">
           {m.caption && <span className="lightbox__text">{m.caption}</span>}
           <span className="lightbox__meta">

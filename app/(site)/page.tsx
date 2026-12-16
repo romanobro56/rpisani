@@ -81,8 +81,9 @@ export default async function HomePage() {
         <img
           src="/assets/img/download-charge-screen-time.webp"
           alt="Download Charge Screen Time"
-          width={3706}
-          height={1040}
+          width={1000}
+          height={281}
+          fetchPriority="high"
         />
       </a>
 
@@ -103,7 +104,7 @@ export default async function HomePage() {
                   <div className="periodical">{post.excerpt}</div>
                   <div className="links">
                     <a href={`/posts/${post.slug}/`} className="btn btn-sm z-depth-0" role="button" style={{ fontSize: 12 }}>
-                      Read More
+                      Read More<span className="sr-only">: {post.title}</span>
                     </a>
                   </div>
                 </div>
@@ -144,7 +145,7 @@ export default async function HomePage() {
           {projects.map((p) => (
             <div className={p.link ? "pub-row pub-row--linked" : "pub-row"} key={p.title}>
               <div className="col-sm-3 abbr">
-                {p.image && <img src={p.image} alt={p.imageAlt} className="teaser" data-fit={p.fit} />}
+                {p.image && <img src={p.image} alt={p.imageAlt} className="teaser" data-fit={p.fit} loading="lazy" decoding="async" />}
               </div>
               <div className="col-sm-9">
                 <div className="title">{p.link ? <a href={p.link}>{p.title}</a> : p.title}</div>

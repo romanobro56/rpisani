@@ -1,0 +1,49 @@
+/*
+ * The icons the public pages use, cut from Font Awesome Free 6.4.2 (https://fontawesome.com, icons CC BY 4.0,
+ * fonts SIL OFL 1.1) and Academicons 1.8.6 (https://jpswalsh.github.io/academicons, fonts SIL OFL 1.1).
+ * The admin loads the full Font Awesome set instead; see app/admin/layout.tsx.
+ *
+ * To add an icon to a public page, find its code on fontawesome.com, rebuild the font it belongs to with every
+ * code listed for that font below plus the new one, and add a line at the bottom. For example:
+ *   pip install fonttools brotli
+ *   pyftsubset node_modules/@fortawesome/fontawesome-free/webfonts/fa-regular-400.ttf \
+ *     --unicodes=f075 --flavor=woff2 --output-file=styles/icons/regular.woff2
+ */
+@font-face { font-family: "Font Awesome 6 Free"; font-weight: 900; font-display: block; src: url("./solid.woff2") format("woff2"); }
+@font-face { font-family: "Font Awesome 6 Free"; font-weight: 400; font-display: block; src: url("./regular.woff2") format("woff2"); }
+@font-face { font-family: "Font Awesome 6 Brands"; font-weight: 400; font-display: block; src: url("./brands.woff2") format("woff2"); }
+@font-face { font-family: "Academicons"; font-weight: 400; font-display: block; src: url("./academicons.woff2") format("woff2"); }
+
+.fas, .far, .fab, .ai {
+  display: inline-block;
+  font-style: normal;
+  font-variant: normal;
+  line-height: 1;
+  text-rendering: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.fas { font-family: "Font Awesome 6 Free"; font-weight: 900; }
+.far { font-family: "Font Awesome 6 Free"; font-weight: 400; }
+.fab { font-family: "Font Awesome 6 Brands"; font-weight: 400; }
+.ai { font-family: "Academicons"; font-weight: 400; }
+
+/* solid */
+.fa-check::before { content: "\f00c"; }
+.fa-xmark::before { content: "\f00d"; }
+.fa-play::before { content: "\f04b"; }
+.fa-pause::before { content: "\f04c"; }
+.fa-chevron-left::before { content: "\f053"; }
+.fa-chevron-right::before { content: "\f054"; }
+.fa-thumbtack::before { content: "\f08d"; }
+.fa-link::before { content: "\f0c1"; }
+.fa-sun::before { content: "\f185"; }
+.fa-moon::before { content: "\f186"; }
+/* regular */
+.fa-comment::before { content: "\f075"; }
+/* brands */
+.fa-linkedin::before { content: "\f08c"; }
+.fa-github::before { content: "\f09b"; }
+/* academicons */
+.ai-cv::before { content: "\e9a5"; }

@@ -5,7 +5,8 @@ import { MediaCarousel } from "./MediaCarousel";
 import { ShareButton } from "./ShareButton";
 
 /** One post as a card: title, text, audio, photos/videos, then comment and share links with the date. */
-export function FeedPost({ post, standalone = false }: { post: FeedPostView; standalone?: boolean }) {
+/** `eager` loads its first photo right away; use it for a post that is on screen when the page opens. */
+export function FeedPost({ post, standalone = false, eager = standalone }: { post: FeedPostView; standalone?: boolean; eager?: boolean }) {
   const href = `/feed/${post.id}/`;
   const audio = post.media.filter((m) => m.kind === "audio");
   const visual = post.media.filter((m) => m.kind !== "audio");
@@ -26,7 +27,7 @@ export function FeedPost({ post, standalone = false }: { post: FeedPostView; sta
           ))}
         </div>
       )}
-      <MediaCarousel media={visual} eager={standalone} />
+      <MediaCarousel media={visual} eager={eager} />
       <div className="feed-post__footer">
         <div className="feed-post__actions">
           {!standalone && post.allowComments && (

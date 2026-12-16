@@ -23,8 +23,8 @@ export default async function FeedPage({ searchParams }: Props) {
       <MediaTabs active="feed" />
       {posts.length ? (
         <div className="feed">
-          {posts.map((p) => (
-            <FeedPost key={p.id} post={p} />
+          {posts.map((p, i) => (
+            <FeedPost key={p.id} post={p} eager={i < 2} />
           ))}
         </div>
       ) : (

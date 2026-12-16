@@ -9,9 +9,9 @@ export async function Comments({ type, id }: { type: "feed" | "blog"; id: string
   const list = own.length ? [...listed, ...own].sort((a, b) => a.createdAt.localeCompare(b.createdAt)) : listed;
   return (
     <div className="comments" id="comments">
-      <h3>
+      <h2>
         {list.length ? `${list.length} ${list.length === 1 ? "Comment" : "Comments"}` : "Comments"}
-      </h3>
+      </h2>
       {list.length > 0 && (
         <ol className="comment-list">
           {list.map((c) => (

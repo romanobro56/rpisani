@@ -3,7 +3,7 @@ export function MediaTabs({ active }: { active: "feed" | "gallery" }) {
   return (
     <>
       <p>
-        <a href="/">← Back to Home</a>
+        <a href="/" className="back-link">← Back to Home</a>
       </p>
       <h2 id={active}>{active === "feed" ? "Feed" : "Gallery"}</h2>
       <nav className="page-nav page-nav--tabs" aria-label="Feed views">

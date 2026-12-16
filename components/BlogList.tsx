@@ -28,7 +28,7 @@ export function BlogList({ posts }: { posts: Item[] }) {
               </div>
               <div className="links" style={{ marginTop: 8 }}>
                 <a href={`/posts/${post.slug}/`} className="btn btn-sm z-depth-0" role="button" style={{ fontSize: 12 }}>
-                  Read More
+                  Read More<span className="sr-only">: {post.title}</span>
                 </a>
               </div>
             </div>
