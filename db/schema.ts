@@ -1,6 +1,7 @@
 import {
   bigint,
   boolean,
+  date,
   index,
   integer,
   jsonb,
@@ -11,6 +12,7 @@ import {
   serial,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 
@@ -142,7 +144,10 @@ export const commentBlocks = pgTable(
   (t) => [index("comment_blocks_ip_idx").on(t.ipHash), index("comment_blocks_visitor_idx").on(t.visitorId)],
 );
 
-/** One row per public page view. No cookies; visitors are a daily-rotating hash. */
+/**
+ * One row per public page view. No cookies; visitors are a daily-rotating hash.
+ * Columns from viewKey down were added later, so they are null on older rows.
+ */
 export const pageViews = pgTable(
   "page_views",
   {
@@ -153,8 +158,58 @@ export const pageViews = pgTable(
     country: text("country"),
     device: text("device").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    /** Random id the page makes for this one view, so it can report reading time and clicks later. */
+    viewKey: text("view_key"),
+    region: text("region"),
+    city: text("city"),
+    /** Who runs the visitor's internet connection, such as "Comcast" or "University of Massachusetts". */
+    network: text("network"),
+    browser: text("browser"),
+    os: text("os"),
+    /** Label from a tagged link: ?ref= or ?utm_source=, and ?utm_campaign=. */
+    tag: text("tag"),
+    campaign: text("campaign"),
+    /** Comma-separated signs of automation seen on arrival; see lib/visitors.ts. */
+    signals: text("signals"),
+    /** Seconds the page was on screen. Null until the page reports back. */
+    seconds: integer("seconds"),
+    /** How far down the page they got, 0 to 100. */
+    scroll: integer("scroll"),
+    /** True once they scrolled, tapped, typed or moved the mouse. */
+    interacted: boolean("interacted"),
   },
-  (t) => [index("page_views_created_idx").on(t.createdAt), index("page_views_path_idx").on(t.path)],
+  (t) => [
+    index("page_views_created_idx").on(t.createdAt),
+    index("page_views_path_idx").on(t.path),
+    uniqueIndex("page_views_key_idx").on(t.viewKey),
+  ],
+);
+
+/** Clicks that leave the site or open a file: the résumé, GitHub, LinkedIn, project links. */
+export const siteClicks = pgTable(
+  "site_clicks",
+  {
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    viewKey: text("view_key").notNull(),
+    visitorHash: text("visitor_hash").notNull(),
+    path: text("path").notNull(),
+    target: text("target").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("site_clicks_created_idx").on(t.createdAt), index("site_clicks_view_idx").on(t.viewKey)],
+);
+
+/** Requests from crawlers that say who they are, counted per day, crawler and page. */
+export const crawlerHits = pgTable(
+  "crawler_hits",
+  {
+    day: date("day").notNull(),
+    bot: text("bot").notNull(),
+    path: text("path").notNull(),
+    hits: integer("hits").notNull().default(1),
+    lastSeen: timestamp("last_seen", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.day, t.bot, t.path] })],
 );
 
 export const loginAttempts = pgTable(

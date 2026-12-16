@@ -15,12 +15,12 @@ Built with Next.js (App Router) on Vercel. The look is the [Minimal Light](https
 
 ```
 app/(site)/        public pages: /, /blog/, /posts/<slug>/, /feed/, /feed/<id>/, /gallery/
-app/admin/         admin: dashboard, posts, blog, media, comments (password protected)
+app/admin/         admin: dashboard, analytics, posts, blog, media, comments (password protected)
 app/actions/       Server Actions: saving, uploads, comments, page-view tracking
 components/        page pieces; components/admin/ for the dashboard
 db/                Drizzle schema and SQL migrations
 lib/               data access, markdown, storage (R2), auth, stats, browser upload pipeline
-styles/            the theme's original CSS, plus site.scss (feed, gallery) and admin.scss
+styles/            the theme's original CSS, plus site.scss (feed, gallery), admin.scss, and icons/ (just the icons public pages use)
 content/blog/      the original markdown posts, imported into the database on first deploy
 api/, automation/  bike-weather reminder (Python, Vercel Cron)
 ```
@@ -31,7 +31,14 @@ api/, automation/  bike-weather reminder (Python, Vercel Cron)
 
 **Videos** are served as uploaded, with no transcoding. H.264 MP4 plays everywhere; iPhone HEVC `.mov` files play in Safari and most Chrome installs, and the uploader warns if your own browser can't play a file. If you later want YouTube-style adaptive quality, Cloudflare Stream (about $5 per 1,000 minutes stored) is the upgrade path.
 
-**Stats** are first-party and cookie-free: one row per page view, with visitors counted by a daily-rotating hash (no raw IPs stored, no consent banner needed). Your own visits aren't counted while you're signed in.
+**Analytics** (Admin → Analytics) are first-party and store nothing in the visitor's browser, so no consent banner is needed: one row per page view, with visitors counted by a daily-rotating hash and no IP addresses kept. That also means a person can't be recognised from one day to the next. Your own visits aren't counted on any browser you've signed in on.
+
+- **Who is a person.** Every visitor is labelled person, unclear or likely bot, with the reason shown. The rules are in `lib/visitors.ts` and run when the page loads, so changing them relabels old visits too. Likely bots are hidden until you tick "Show likely bots".
+- **Networks.** `lib/network.ts` finds who runs a visitor's connection (Comcast, a university, a server company) through Team Cymru's public DNS service. Only the first part of the IP address is sent.
+- **Cloudflare.** While rpisani.dev is proxied through Cloudflare, Vercel can't see where visitors really are, so `lib/visitor-address.ts` reads Cloudflare's own headers. Countries work as is. For cities, turn on "Add visitor location headers" in Cloudflare (Rules → Settings → Managed Transforms), or set the DNS records to "DNS only".
+- **Reading time, scroll depth and clicks** are reported by the page to `/api/pulse/` while it is open and as it closes.
+- **Crawlers that name themselves** (GPTBot, Googlebot and so on) are counted by `proxy.ts`, which runs on public pages only for those user agents.
+- **Tagged links.** Add `?ref=name` (or the usual `utm_source` and `utm_campaign`) to a link you share, and its visits are listed under that name.
 
 **Comments** need a name and text, no account. A first comment waits for your approval under Admin → Comments; once you've approved someone, their later comments go live straight away. Commenters aren't told about the hold: a cookie set when they comment shows their own comments back to them, so a held or hidden comment looks posted to its author and to nobody else. **Block commenter** matches by network and browser, saves that person's future comments as hidden, and follows them if they switch one of the two. Spam is filtered with a hidden honeypot field, a minimum fill time, and a per-visitor rate limit. To pause comments entirely, set `commentsPaused` in `lib/site.ts`.
 

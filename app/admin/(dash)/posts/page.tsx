@@ -6,7 +6,7 @@ import { requireAdmin } from "@/lib/auth";
 import { toAdminMedia } from "@/lib/admin-media";
 import { MediaThumb } from "@/components/admin/MediaThumb";
 import { formatShortDate, truncate } from "@/lib/format";
-import { getViewsByPath } from "@/lib/stats";
+import { getViewsByPath } from "@/lib/analytics";
 
 export const metadata = { title: "Posts" };
 

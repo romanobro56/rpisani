@@ -4,7 +4,7 @@ import { getDb } from "@/db";
 import { blogPosts, comments } from "@/db/schema";
 import { requireAdmin } from "@/lib/auth";
 import { estimateReadTime, formatShortDate } from "@/lib/format";
-import { getViewsByPath } from "@/lib/stats";
+import { getViewsByPath } from "@/lib/analytics";
 
 export const metadata = { title: "Blog" };
 
