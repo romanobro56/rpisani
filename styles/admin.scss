@@ -853,6 +853,10 @@ $dark-accent: rgb(74, 158, 255);
   border-radius: 0;
 }
 
+.md-toolbar__views button:first-child {
+  font-size: 17px;
+}
+
 .md-toolbar__views button.is-active {
   background: $link;
   color: #fff;
