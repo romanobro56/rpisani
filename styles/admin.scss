@@ -853,10 +853,6 @@ $dark-accent: rgb(74, 158, 255);
   border-radius: 0;
 }
 
-.md-toolbar__views button:first-child {
-  font-size: 17px;
-}
-
 .md-toolbar__views button.is-active {
   background: $link;
   color: #fff;
@@ -893,7 +889,7 @@ $dark-accent: rgb(74, 158, 255);
   border-radius: 0;
   padding: 1rem;
   font-family: Monaco, "Bitstream Vera Sans Mono", "Lucida Console", Consolas, monospace;
-  font-size: 13px;
+  font-size: 17px;
   line-height: 1.6;
   tab-size: 2;
 }
