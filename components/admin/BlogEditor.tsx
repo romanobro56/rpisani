@@ -1,12 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useDeferredValue, useMemo, useRef, useState, useTransition } from "react";
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { deleteBlogPost, saveBlogPost } from "@/app/actions/admin";
 import type { AdminMedia } from "@/lib/admin-media";
 import { estimateReadTime, slugify } from "@/lib/format";
 import { renderMarkdown } from "@/lib/markdown";
 import { ACCEPT } from "@/lib/upload-client";
+import { clearDraft, loadDraft, storeDraft } from "./localDraft";
 import { useUnsavedGuard } from "./useUnsavedGuard";
 import { useUploads } from "./useUploads";
 
@@ -20,6 +21,11 @@ type Initial = {
   date: string;
   allowComments: boolean;
   status: "draft" | "published";
+  updatedAt: string;
+};
+
+type Fields = Pick<Initial, "title" | "slug" | "excerpt" | "body" | "readTime" | "date" | "allowComments"> & {
+  slugEdited: boolean;
 };
 
 // Mirrors the structure of the existing posts: a back link, then the title as the ## heading.
@@ -51,6 +57,8 @@ export function BlogEditor({ initial }: { initial?: Initial }) {
   const [dirty, setDirty] = useState(false);
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
   const [saving, startSaving] = useTransition();
+  const [restored, setRestored] = useState<"current" | "outdated" | null>(null);
+  const [draftKept, setDraftKept] = useState(true);
   const textarea = useRef<HTMLTextAreaElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 
@@ -59,6 +67,62 @@ export function BlogEditor({ initial }: { initial?: Initial }) {
 
   const touch = () => {
     setDirty(true);
+    setMessage(null);
+  };
+
+  const fields: Fields = { title, slug, slugEdited, excerpt, body, readTime, date, allowComments };
+  const snapshot = JSON.stringify(fields);
+  const latest = useRef(snapshot);
+  const draftBase = useRef<string | null>(null);
+
+  const applyFields = (f: Fields) => {
+    setTitle(f.title);
+    setSlug(f.slug);
+    setSlugEdited(f.slugEdited);
+    setExcerpt(f.excerpt);
+    setBody(f.body);
+    setReadTime(f.readTime);
+    setDate(f.date);
+    setAllowComments(f.allowComments);
+  };
+
+  // Declared before the restore below, which overrides it with the version the draft was based on.
+  const savedVersion = initial?.updatedAt ?? null;
+  useEffect(() => {
+    draftBase.current = savedVersion;
+  }, [savedVersion]);
+
+  // Bring back edits left behind by a closed tab. After mount, because the server can't see them.
+  useEffect(() => {
+    const draft = loadDraft<Fields>(initial?.id);
+    if (!draft) return;
+    draftBase.current = draft.base ?? savedVersion;
+    applyFields(draft.fields);
+    setDirty(true);
+    setRestored(draft.base && draft.base !== savedVersion ? "outdated" : "current");
+  }, []);
+
+  useEffect(() => {
+    latest.current = snapshot;
+    if (dirty) setDraftKept(storeDraft<Fields>(id, { fields: JSON.parse(snapshot), base: draftBase.current }));
+  }, [dirty, snapshot, id, savedVersion]);
+
+  const discardRestored = () => {
+    if (!confirm(initial ? "Discard these changes and go back to the saved post?" : "Discard this post and start over?")) return;
+    clearDraft(id);
+    draftBase.current = savedVersion;
+    applyFields({
+      title: initial?.title ?? "",
+      slug: initial?.slug ?? "",
+      slugEdited: Boolean(initial),
+      excerpt: initial?.excerpt ?? "",
+      body: initial?.body ?? starter(""),
+      readTime: initial?.readTime ?? "",
+      date: initial?.date ?? "",
+      allowComments: initial?.allowComments ?? true,
+    });
+    setDirty(false);
+    setRestored(null);
     setMessage(null);
   };
 
@@ -152,7 +216,13 @@ export function BlogEditor({ initial }: { initial?: Initial }) {
         }
         setStatus(res.status);
         if (res.slug) setSlug(res.slug);
-        setDirty(false);
+        setRestored(null);
+        clearDraft(id);
+        // Anything typed while the save was running is still unsaved.
+        const typedSince = latest.current !== snapshot;
+        if (!typedSince) setDirty(false);
+        // A new post reopens at its own address, where this puts the later typing back.
+        else if (!id) storeDraft<Fields>(res.id, { fields: { ...JSON.parse(latest.current), slug: res.slug ?? slug }, base: null });
         setMessage({
           kind: "ok",
           text: intent === "publish" ? "Published." : intent === "unpublish" ? "Moved back to drafts." : "Saved.",
@@ -165,16 +235,23 @@ export function BlogEditor({ initial }: { initial?: Initial }) {
         }
       });
     },
-    [busy, id, title, slug, excerpt, body, readTime, date, allowComments, router],
+    [busy, id, title, slug, excerpt, body, readTime, date, allowComments, snapshot, router],
   );
 
-  useUnsavedGuard(dirty || busy, () => save(status === "published" ? "publish" : "draft"));
+  // Edits are kept in this browser, so leaving only needs a warning when that failed or an upload is running.
+  useUnsavedGuard((dirty && !draftKept) || busy, () => save(status === "published" ? "publish" : "draft"));
 
   const remove = () => {
-    if (!id) return router.push("/admin/blog/");
+    if (!id) {
+      if (dirty && !confirm("Discard this post? What you’ve written is deleted.")) return;
+      clearDraft(id);
+      setDirty(false);
+      return router.push("/admin/blog/");
+    }
     if (!confirm(`Delete “${title}”? This also deletes its comments.`)) return;
     startSaving(async () => {
       await deleteBlogPost(id);
+      clearDraft(id);
       setDirty(false);
       router.push("/admin/blog/");
     });
@@ -193,6 +270,16 @@ export function BlogEditor({ initial }: { initial?: Initial }) {
           )}
         </div>
       </div>
+
+      {restored && (
+        <p className="admin-notice">
+          Restored your unsaved changes.{" "}
+          {restored === "outdated" && "The saved post has changed since you wrote them, so saving will replace the newer version. "}
+          <button type="button" className="admin-link-button" onClick={discardRestored} disabled={saving}>
+            Discard them
+          </button>
+        </p>
+      )}
 
       <div className="admin-card editor__meta">
         <label className="admin-field">
@@ -361,7 +448,7 @@ export function BlogEditor({ initial }: { initial?: Initial }) {
           ) : busy ? (
             <span className="admin-muted">Uploading…</span>
           ) : dirty ? (
-            <span className="admin-muted">Unsaved changes</span>
+            <span className="admin-muted">{draftKept ? "Unsaved changes, kept in this browser" : "Unsaved changes"}</span>
           ) : null}
         </div>
         <button type="button" className="admin-btn admin-btn--danger-text" onClick={remove} disabled={saving}>

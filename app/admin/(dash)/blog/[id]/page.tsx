@@ -29,6 +29,7 @@ export default async function EditBlogPostPage({ params }: Props) {
         date: post.publishedAt ? toDateInput(post.publishedAt) : "",
         allowComments: post.allowComments,
         status: post.status,
+        updatedAt: post.updatedAt.toISOString(),
       }}
     />
   );
