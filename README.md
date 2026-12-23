@@ -27,6 +27,8 @@ api/, automation/  bike-weather reminder (Python, Vercel Cron)
 
 **Feed vs. blog.** Blog posts are long-form markdown at `/posts/<slug>/`. Feed posts are short: text, up to 20 photos/videos, or any mix, shown newest first at `/feed/`, with a page per post for comments. `/gallery/` shows every photo and video from published feed posts as a grid with a full-screen viewer.
 
+**NYC rail map.** `/nyc-rail-map/` is a self-contained static page in `public/nyc-rail-map/`, copied from the `transit map` project (everything except its `tools/`). To update it, copy those files over again and push. It isn't counted in Analytics.
+
 **Uploads.** The browser does the heavy lifting: it resizes photos to a 2048px web copy and a 640px thumbnail (re-encoding strips EXIF/GPS), grabs a poster frame from videos, checks videos are 20 minutes or less, blanks the GPS location phones write into MP4/MOV files, then uploads straight to R2 in parallel 16 MB chunks with retries. Large videos never pass through Vercel. Photo originals are kept under a private, unguessable path as a backup.
 
 **Videos** are served as uploaded, with no transcoding. H.264 MP4 plays everywhere; iPhone HEVC `.mov` files play in Safari and most Chrome installs, and the uploader warns if your own browser can't play a file. If you later want YouTube-style adaptive quality, Cloudflare Stream (about $5 per 1,000 minutes stored) is the upgrade path.

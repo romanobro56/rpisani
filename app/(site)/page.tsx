@@ -151,6 +151,7 @@ export default async function HomePage() {
                 <div className="title">{p.link ? <a href={p.link}>{p.title}</a> : p.title}</div>
                 {p.date && <div className="date">{p.date}</div>}
                 <div className="periodical" dangerouslySetInnerHTML={{ __html: p.subtitle }} />
+                {p.about && <p className="about">{p.about}</p>}
                 <div className="links">
                   {p.code && (
                     <a href={p.code} className="btn btn-sm z-depth-0" role="button" target="_blank" style={{ fontSize: 12 }}>

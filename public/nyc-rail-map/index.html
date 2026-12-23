@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NYC rail map</title>
+<meta name="description" content="Interactive map of the subway, PATH, LIRR, Metro-North and NJ Transit, with travel times to your saved places and heatmaps of travel time and rent.">
+<link rel="icon" href="icon.svg?v=3" type="image/svg+xml">
+<link rel="alternate icon" href="icon.png?v=3" type="image/png">
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="map" aria-label="Map of New York rail lines"></main>
+<aside id="panel">
+  <form id="search" role="search" autocomplete="off">
+    <input id="q" type="search" placeholder="Address, place or neighborhood" aria-label="Address, place or neighborhood" aria-controls="matches">
+    <div id="matches" hidden></div>
+  </form>
+  <section id="sign" aria-live="polite"></section>
+  <section id="places">
+    <header>
+      <h2>Your places</h2>
+      <div id="when">
+        <label for="time">Leaving</label>
+        <input id="time" type="datetime-local">
+        <button id="now" type="button" aria-pressed="true">Now</button>
+      </div>
+    </header>
+    <ul id="list"></ul>
+    <div id="heat" hidden></div>
+  </section>
+  <section id="rent"></section>
+  <section id="mix" hidden></section>
+  <section id="key"></section>
+  <footer id="notes"></footer>
+</aside>
+<script src="vendor/maplibre-gl.js"></script>
+<script src="data/transit.js"></script>
+<script src="data/neighborhoods.js"></script>
+<script src="data/rents.js"></script>
+<script src="router.js"></script>
+<script src="paths.js"></script>
+<script src="rent.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

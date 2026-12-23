@@ -93,6 +93,7 @@ blockquote { background: var(--global-bg-color); border-left: 2px solid var(--gl
 .projects .bibliography .pub-row .date { margin-top: 0.2rem; font-size: 0.85em; color: #636363; }
 .projects .bibliography .pub-row .periodical { margin-top: 0.35rem; color: #414141; }
 .projects .bibliography .pub-row .periodical strong { font-weight: 600; color: #444; }
+.projects .bibliography .pub-row .about { margin: 0.45rem 0 0; font-size: 0.9em; line-height: 1.5; color: #636363; }
 .projects .bibliography .pub-row .links { margin-top: 0.55rem; }
 .projects .bibliography .pub-row .metric { display: inline-block; padding: 0.15em 0.6em; border-radius: 4px; background: #eef3fa; color: #043361; font-size: 0.82em; font-weight: 600; }
 
@@ -101,7 +102,8 @@ blockquote { background: var(--global-bg-color); border-left: 2px solid var(--gl
 .projects .bibliography .pub-row .teaser { border-color: var(--dk-border); }
 .projects .bibliography .pub-row .title,
 .projects .bibliography .pub-row .title a { color: var(--dk-text-strong); }
-.projects .bibliography .pub-row .date { color: var(--dk-muted); }
+.projects .bibliography .pub-row .date,
+.projects .bibliography .pub-row .about { color: var(--dk-muted); }
 .projects .bibliography .pub-row .periodical { color: var(--dk-text); }
 .projects .bibliography .pub-row .periodical strong { color: var(--dk-text-strong); }
 .projects .bibliography .pub-row .metric { background: var(--dk-accent-soft); color: var(--dk-accent-soft-text); }

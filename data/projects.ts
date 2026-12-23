@@ -3,6 +3,8 @@ export type Project = {
   date?: string;
   /** May contain inline HTML such as <strong>. */
   subtitle: string;
+  /** A short write-up shown under the subtitle. */
+  about?: string;
   link?: string;
   code?: string;
   image?: string;
@@ -42,5 +44,16 @@ export const projects: Project[] = [
     imageAlt: "UseMindful icon, a white X on blue",
     fit: "contain",
     notes: "Live on the Chrome Web Store",
+  },
+  {
+    title: "NYC Rail Map",
+    date: "Dec 2026",
+    subtitle: "Interactive map of the subway, PATH, LIRR, Metro-North and NJ Transit that shows how far anywhere is from the places you go",
+    about:
+      "Click a line to highlight it end to end. Save a few places, then click any spot, or search an address or neighborhood, to see the route, travel time and number of exchanges to each one. Heatmaps color the city by average travel time, by typical rent, and by where the two overlap best. The trip planner runs in your browser on the published timetables, with no server or paid API behind it.",
+    link: "/nyc-rail-map/",
+    image: "./assets/img/nyc_rail_map.webp",
+    imageAlt: "Map of New York with its rail lines drawn in their own colors",
+    notes: "Live on this site",
   },
 ];

@@ -24,6 +24,10 @@ const nextConfig: NextConfig = {
     minimumCacheTTL: 31536000,
   },
   serverExternalPackages: ["@electric-sql/pglite"],
+  // The rail map is a self-contained static page in public/nyc-rail-map/.
+  async rewrites() {
+    return [{ source: "/nyc-rail-map", destination: "/nyc-rail-map/index.html" }];
+  },
   async redirects() {
     return [
       { source: "/resume", destination: "/assets/files/Roman_Pisani_resume.pdf", permanent: false },
